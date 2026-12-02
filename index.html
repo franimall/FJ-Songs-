@@ -1,0 +1,391 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FJ BEST SONGS — Complete Music Catalogue (1960–2025)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Fraunces"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            paper: {
+              bg: '#FAF7F2',
+              card: '#FFFFFF',
+              tint: '#F3EFE6',
+              border: '#E5DFD3',
+              ink: '#18181B',
+              muted: '#52525B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-paper-bg text-paper-ink font-sans antialiased selection:bg-amber-200 selection:text-zinc-900 overflow-x-hidden">
+
+  <!-- Non-blocking Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="bg-zinc-900 text-amber-50 px-4 py-2.5 rounded-xl shadow-xl border border-zinc-700 text-xs sm:text-sm font-medium flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+      <span id="toast-text">Copied to clipboard</span>
+    </div>
+  </div>
+
+  <!-- Editorial Masthead -->
+  <header class="border-b border-paper-border bg-paper-card">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div class="space-y-3 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-paper-tint border border-paper-border text-xs font-mono uppercase tracking-wider text-zinc-700">
+            <span>Vinyl &amp; Digital Anthology</span>
+            <span>•</span>
+            <span>Edition v2 (Cleaned &amp; Indexed)</span>
+          </div>
+          <h1 class="font-serif text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-zinc-900 leading-[1.06]">
+            FJ BEST SONGS
+          </h1>
+          <p class="font-serif italic text-xl sm:text-2xl text-zinc-600">
+            Complete Music Catalogue (1960–2025)
+          </p>
+          <p class="text-sm sm:text-base text-paper-muted leading-relaxed pt-1">
+            Every single year from 1960 through 2025 in one searchable, chronological archive. Browse all 66 years at once, jump to any era, or search across every artist and song title.
+          </p>
+        </div>
+
+        <!-- Archive Summary Counters -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+          <div class="bg-paper-bg border border-paper-border rounded-2xl px-4 py-3 text-center">
+            <div class="font-serif text-2xl sm:text-3xl font-bold text-zinc-900">66</div>
+            <div class="text-[11px] font-mono uppercase tracking-wider text-zinc-500 mt-0.5">Years</div>
+          </div>
+          <div class="bg-paper-bg border border-paper-border rounded-2xl px-4 py-3 text-center">
+            <div id="total-songs-badge" class="font-serif text-2xl sm:text-3xl font-bold text-amber-700">0</div>
+            <div class="text-[11px] font-mono uppercase tracking-wider text-zinc-500 mt-0.5">Tracks</div>
+          </div>
+          <div class="bg-paper-bg border border-paper-border rounded-2xl px-4 py-3 text-center">
+            <div class="font-serif text-2xl sm:text-3xl font-bold text-zinc-900">7</div>
+            <div class="text-[11px] font-mono uppercase tracking-wider text-zinc-500 mt-0.5">Decades</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Top Command & Search Bar -->
+  <div class="sticky top-0 z-40 bg-paper-bg/95 backdrop-blur-md border-b border-paper-border shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 space-y-3">
+      <!-- Top Row: Search Input, Year Jump, View Toggle, Spin Random -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+        <!-- Real-Time Search -->
+        <div class="md:col-span-5 relative">
+          <svg class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Search any song, artist, or year (e.g. Bowie, Pulp, 1984)..."
+            class="w-full pl-10 pr-20 py-2.5 rounded-xl bg-white border border-paper-border focus:border-zinc-900 focus:outline-none text-sm text-zinc-900 placeholder-zinc-400 shadow-2xs transition"
+          />
+          <button
+            id="clear-search-btn"
+            type="button"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-mono text-zinc-700 transition cursor-pointer"
+          >
+            Clear
+          </button>
+        </div>
+
+        <!-- Year Jump Dropdown -->
+        <div class="md:col-span-2">
+          <select
+            id="year-jump-select"
+            aria-label="Jump to Year"
+            class="w-full px-3 py-2.5 rounded-xl bg-white border border-paper-border focus:border-zinc-900 focus:outline-none text-sm text-zinc-800 font-medium cursor-pointer"
+          >
+            <option value="">Jump to Year…</option>
+          </select>
+        </div>
+
+        <!-- View Mode Toggle -->
+        <div class="md:col-span-3 flex rounded-xl bg-paper-tint p-1 border border-paper-border">
+          <button
+            id="view-expanded-btn"
+            type="button"
+            class="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-white text-zinc-900 shadow-2xs transition cursor-pointer"
+          >
+            All Years Expanded
+          </button>
+          <button
+            id="view-compact-btn"
+            type="button"
+            class="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-medium text-zinc-600 hover:text-zinc-900 transition cursor-pointer"
+          >
+            Compact Year Grid
+          </button>
+        </div>
+
+        <!-- Spin Random Track Button -->
+        <div class="md:col-span-2">
+          <button
+            id="spin-random-btn"
+            type="button"
+            class="w-full py-2.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-amber-50 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"></circle>
+              <circle cx="12" cy="12" r="2.5"></circle>
+              <path d="M12 3a9 9 0 0 1 9 9"></path>
+            </svg>
+            <span>Spin Random</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Decade Quick-Filter Pills & Live Match Counter -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="decade-pills" class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <!-- Populated via JS -->
+        </div>
+
+        <div class="text-xs font-mono text-zinc-600 shrink-0">
+          Showing <span id="match-count" class="font-bold text-zinc-900">0</span> tracks across <span id="year-count" class="font-bold text-zinc-900">66</span> years
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Random Track Spotlight Banner (Revealed on "Spin Random") -->
+  <div id="random-spotlight" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+    <div class="bg-white border-2 border-amber-400 rounded-2xl p-4 sm:p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-full bg-zinc-900 text-amber-300 font-mono text-xs font-bold flex items-center justify-center shrink-0 border-2 border-amber-400">
+          <span id="spotlight-year">1979</span>
+        </div>
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-amber-700 font-semibold">Random Archive Pick</div>
+          <div class="font-serif text-lg sm:text-xl font-bold text-zinc-900">
+            <span id="spotlight-title">London Calling</span>
+            <span class="font-sans font-normal text-zinc-500"> — </span>
+            <span id="spotlight-artist" class="font-sans font-semibold text-zinc-700">The Clash</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="spotlight-copy" type="button" class="px-3 py-1.5 rounded-xl bg-paper-tint hover:bg-zinc-200 border border-paper-border text-xs font-semibold text-zinc-800 transition cursor-pointer">
+          Copy
+        </button>
+        <a id="spotlight-yt" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-xs font-semibold text-red-700 transition">
+          YouTube ↗
+        </a>
+        <a id="spotlight-sp" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-semibold text-emerald-700 transition">
+          Spotify ↗
+        </a>
+        <button id="spotlight-close" type="button" aria-label="Close spotlight" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 cursor-pointer">
+          ✕
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Catalogue Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    <div id="catalogue-root" class="space-y-8">
+      <!-- Populated via JS -->
+    </div>
+
+    <!-- Empty Search State -->
+    <div id="empty-state" class="hidden bg-white border border-paper-border rounded-3xl p-10 sm:p-14 text-center max-w-xl mx-auto my-8 shadow-2xs space-y-4">
+      <div class="w-12 h-12 rounded-full bg-paper-tint border border-paper-border flex items-center justify-center mx-auto text-zinc-500">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+      </div>
+      <h2 class="font-serif text-2xl font-bold text-zinc-900">No tracks matched your search</h2>
+      <p class="text-sm text-zinc-600 leading-relaxed">
+        Try searching for another artist, song title, or keyword—or try one of these staple artists from the archive:
+      </p>
+      <div class="flex flex-wrap justify-center gap-2 pt-1">
+        <button type="button" data-suggest="David Bowie" class="suggest-btn px-3 py-1.5 rounded-full bg-paper-tint hover:bg-amber-100 border border-paper-border text-xs font-medium text-zinc-800 transition cursor-pointer">David Bowie</button>
+        <button type="button" data-suggest="New Order" class="suggest-btn px-3 py-1.5 rounded-full bg-paper-tint hover:bg-amber-100 border border-paper-border text-xs font-medium text-zinc-800 transition cursor-pointer">New Order</button>
+        <button type="button" data-suggest="Pulp" class="suggest-btn px-3 py-1.5 rounded-full bg-paper-tint hover:bg-amber-100 border border-paper-border text-xs font-medium text-zinc-800 transition cursor-pointer">Pulp</button>
+        <button type="button" data-suggest="Sam Fender" class="suggest-btn px-3 py-1.5 rounded-full bg-paper-tint hover:bg-amber-100 border border-paper-border text-xs font-medium text-zinc-800 transition cursor-pointer">Sam Fender</button>
+        <button type="button" data-suggest="Radiohead" class="suggest-btn px-3 py-1.5 rounded-full bg-paper-tint hover:bg-amber-100 border border-paper-border text-xs font-medium text-zinc-800 transition cursor-pointer">Radiohead</button>
+      </div>
+      <div class="pt-2">
+        <button id="reset-all-btn" type="button" class="px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-semibold transition cursor-pointer">
+          Reset Search &amp; Filters
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Track Action Modal / Popover Drawer (on clicking any track) -->
+  <div id="track-modal" class="hidden fixed inset-0 z-50 bg-zinc-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white border border-paper-border rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span id="modal-year" class="inline-block font-mono text-xs font-semibold px-2.5 py-0.5 rounded-md bg-paper-tint border border-paper-border text-zinc-700 mb-2">1960</span>
+          <h3 id="modal-title" class="font-serif text-2xl font-bold text-zinc-900 leading-snug">Song Title</h3>
+          <p id="modal-artist" class="text-sm font-semibold text-zinc-600 mt-1">Artist Name</p>
+        </div>
+        <button id="modal-close-btn" type="button" aria-label="Close modal" class="p-2 rounded-xl bg-paper-tint hover:bg-zinc-200 text-zinc-600 transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 gap-2.5 pt-1">
+        <button id="modal-copy-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-semibold transition flex items-center justify-center gap-2 cursor-pointer">
+          <span>Copy “Artist - Title”</span>
+        </button>
+        <div class="grid grid-cols-2 gap-2.5">
+          <a id="modal-yt-link" href="#" target="_blank" rel="noopener noreferrer" class="py-2.5 px-4 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-sm font-semibold text-center transition">
+            Listen on YouTube ↗
+          </a>
+          <a id="modal-sp-link" href="#" target="_blank" rel="noopener noreferrer" class="py-2.5 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-sm font-semibold text-center transition">
+            Open in Spotify ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back to Top Floating Button -->
+  <button
+    id="back-to-top"
+    type="button"
+    aria-label="Back to top"
+    class="hidden fixed bottom-5 left-5 z-40 px-3.5 py-2.5 rounded-xl bg-white hover:bg-paper-tint border border-paper-border shadow-lg text-xs font-mono font-semibold text-zinc-800 transition cursor-pointer"
+  >
+    ↑ Top
+  </button>
+
+  <footer class="border-t border-paper-border bg-paper-card py-10 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-500">
+      <div>FJ BEST SONGS • COMPLETE MUSIC CATALOGUE (1960–2025)</div>
+      <div>All 66 Years • Cleaned &amp; Searchable Vinyl-Archive Edition</div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. ERA STYLING CONFIGURATION (Per Decade)
+    // =========================================================================
+    const ERA_THEMES = {
+      '1960s': {
+        label: '1960s',
+        eraName: 'Soul, Surf & British Invasion',
+        badgeClass: 'bg-orange-100 text-orange-800 border-orange-200',
+        yearText: 'text-orange-700',
+        borderAccent: 'border-t-orange-500',
+        pillActive: 'bg-orange-600 text-white border-orange-600'
+      },
+      '1970s': {
+        label: '1970s',
+        eraName: 'Glam, Krautrock, Punk & Disco',
+        badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
+        yearText: 'text-amber-700',
+        borderAccent: 'border-t-amber-500',
+        pillActive: 'bg-amber-600 text-white border-amber-600'
+      },
+      '1980s': {
+        label: '1980s',
+        eraName: 'Post-Punk, New Wave & Synth-Pop',
+        badgeClass: 'bg-fuchsia-100 text-fuchsia-800 border-fuchsia-200',
+        yearText: 'text-fuchsia-700',
+        borderAccent: 'border-t-fuchsia-500',
+        pillActive: 'bg-fuchsia-600 text-white border-fuchsia-600'
+      },
+      '1990s': {
+        label: '1990s',
+        eraName: 'Britpop, Alt-Rock & Electronica',
+        badgeClass: 'bg-blue-100 text-blue-800 border-blue-200',
+        yearText: 'text-blue-700',
+        borderAccent: 'border-t-blue-600',
+        pillActive: 'bg-blue-600 text-white border-blue-600'
+      },
+      '2000s': {
+        label: '2000s',
+        eraName: 'Indie Revival & Dance-Punk',
+        badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        yearText: 'text-emerald-700',
+        borderAccent: 'border-t-emerald-600',
+        pillActive: 'bg-emerald-600 text-white border-emerald-600'
+      },
+      '2010s': {
+        label: '2010s',
+        eraName: 'Widescreen Indie & Electro-Pop',
+        badgeClass: 'bg-violet-100 text-violet-800 border-violet-200',
+        yearText: 'text-violet-700',
+        borderAccent: 'border-t-violet-600',
+        pillActive: 'bg-violet-600 text-white border-violet-600'
+      },
+      '2020s': {
+        label: '2020s',
+        eraName: 'Modern Indie, Post-Punk & Pop',
+        badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+        yearText: 'text-indigo-700',
+        borderAccent: 'border-t-indigo-600',
+        pillActive: 'bg-indigo-600 text-white border-indigo-600'
+      }
+    };
+
+    // =========================================================================
+    // 2. COMPLETE CLEANED CATALOGUE DATA (ALL 66 YEARS: 1960–2025)
+    //    Format per year: [ [Title, Artist], ... ]
+    // =========================================================================
+    const CATALOGUE_BY_YEAR = {
+      1960: [
+        ["Rubber Ball", "Bobby Vee"],
+        ["Poetry in Motion", "Johnny Tillotson"],
+        ["Save the Last Dance for Me", "The Drifters"],
+        ["Only the Lonely", "Roy Orbison"],
+        ["Cathy's Clown", "The Everly Brothers"],
+        ["Georgia on My Mind", "Ray Charles"],
+        ["The Twist", "Chubby Checker"],
+        ["Money (That's What I Want)", "Barrett Strong"],
+        ["(What A) Wonderful World", "Sam Cooke"],
+        ["Apache", "The Shadows"],
+        ["It's Now or Never", "Elvis Presley"],
+        ["Three Steps To Heaven", "Eddie Cochran"],
+        ["Shakin' All Over", "Johnny Kidd & The Pirates"],
+        ["What Do You Want To Make Those Eyes At Me For?", "Emile Ford"],
+        ["Rocking Goose", "Johnny & The Hurricanes"],
+        ["Rawhide", "Frankie Laine"],
+        ["Wild One", "Bobby Rydell"],
+        ["Itsy Bitsy Teenie Weenie Yellow Polka Dot Bikini", "Brian Hyland"],
+        ["Bye Bye Johnny", "Chuck Berry"],
+        ["Think", "James Brown & The Famous Flames"],
+        ["Walking To New Orleans", "Fats Domino"],
+        ["At Last", "Etta James"],
+        ["Silver Dagger", "Joan Baez"],
+        ["Fever", "Elvis Presley"]
+      ],
+      1961: [
+        ["Can't Help Falling in Love", "Elvis Presley"],
+        ["Please Mr. Postman", "The Marvelettes"],
+        ["In Between Tears", "Lenny Miles"],
+        ["Hit the Road Jack", "Ray Charles"],
+        ["The Wanderer", "Dion"],
+        ["Runaway", "Del Shannon"],
+        ["The Lion Sleeps Tonight", "The Tokens"],
+        ["Mama Said", "The Shirelles"],
+        ["Stand By Me", "Ben E. King"],
+        ["FBI", "The Shadows"],
+        ["Big Bad John", "Jimmy Dean"],
+        ["Moon River", "Danny Williams"],
+        ["Take Good Care 
